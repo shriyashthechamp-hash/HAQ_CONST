@@ -1,0 +1,23 @@
+{
+  "name": "haq-product-film",
+  "version": "1.0.0",
+  "private": true,
+  "description": "HAQ — Benefits, Unlocked | 4K Cinematic Product Film (Remotion + React + TypeScript)",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "render:preview": "remotion render src/index.ts HaqProductFilm renders/HAQ_Product_Film_Preview_720p.mp4 --scale=0.3333333 --crf=23 --browser-executable=\"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome\"",
+    "render:1080p": "remotion render src/index.ts HaqProductFilm renders/HAQ_Product_Film_1080p.mp4 --scale=0.5 --crf=18 --browser-executable=\"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome\"",
+    "render:4k": "remotion render src/index.ts HaqProductFilm renders/HAQ_Product_Film_4K_Master.mp4 --scale=1 --crf=18 --browser-executable=\"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome\"",
+    "still": "remotion still src/index.ts HaqProductFilm --browser-executable=\"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome\""
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.234",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "remotion": "4.0.234"
+  },
+  "devDependencies": {
+    "@types/react": "18.3.12",
+    "typescript": "5.6.3"
+  }
+}

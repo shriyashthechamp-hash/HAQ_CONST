@@ -21,13 +21,13 @@ export const KNOWLEDGE_SOURCES = [
     title: 'MAHABOCW Form-V (Certificate of 90 Days Work)',
     url: 'https://mahabocw.in/en/download/',
     sourceType: 'OFFICIAL_FORM',
-    checkedAt: new Date('2024-10-01T00:00:00Z'),
+    checkedAt: new Date('2026-11-18T00:00:00Z'),
     version: '2024.1',
     reviewStatus: 'REVIEWED' as const,
     excerpt:
-      'Form-V: Certificate of employment for 90 days. Can be issued by a registered contractor/employer, Gramsevak (in rural areas), Chief Officer/Municipal authority (in urban areas), or registered trade union.',
+      'Form-V (Prescribed under Rule 33(1) of Maharashtra BOCW Rules, 2007 read with Section 12(2) of the Act): Certificate of employment for 90 days in the preceding 12 months. Can be certified by a registered contractor/employer, Gramsevak (in rural areas), Chief Officer/Municipal authority (in urban areas), or registered trade union.',
     reviewerNotes:
-      'Crucial document. Workers lacking direct contractor access can seek certification through local Gramsevak or designated labour inspector.',
+      'Statutory reference: Rule 33(1) of Maharashtra BOCW Rules 2007. Crucial document. Note: An app-generated draft is a template for attestation and requires official signature and seal to become a valid certificate.',
   },
   {
     id: 'MAHABOCW-SRC-PORTAL-01',
@@ -47,13 +47,39 @@ export const KNOWLEDGE_SOURCES = [
     title: 'MAHABOCW Pune District Executive Labour Office & Helpline',
     url: 'https://mahabocw.in/en/help-page/',
     sourceType: 'HELPLINE_DIRECTORY',
-    checkedAt: new Date('2024-10-01T00:00:00Z'),
+    checkedAt: new Date('2026-11-18T00:00:00Z'),
     version: '2024.1',
     reviewStatus: 'REVIEWED' as const,
     excerpt:
-      'Statewide Toll-Free Helpline: 1800-889-2816 / 022-26573832. Pune Office: Office of Deputy Labour Commissioner, PMT Building, 4th Floor, Swargate, Pune - 411042. Email: dy.lc.pune@mahabocw.in.',
+      'Statewide Toll-Free Helpline: 1800-889-2816 / 022-26573832 (Operating hours: 10:00 AM to 6:00 PM on official working days). Pune Office: Office of Deputy Labour Commissioner, PMT Building, 4th Floor, Swargate, Pune - 411042. Email: dy.lc.pune@mahabocw.in.',
     reviewerNotes:
       'Physical facilitation is available at Swargate Labour Office or authorized Aaple Sarkar Seva Kendras in Pune district.',
+  },
+  {
+    id: 'MAHABOCW-SCH-AWAS',
+    title: 'Atal Bandhkam Kamgar Awas Yojana (Rural & Urban)',
+    url: 'https://mahabocw.in/en/housing-schemes/',
+    sourceType: 'GOVERNMENT_RESOLUTION',
+    checkedAt: new Date('2026-11-18T00:00:00Z'),
+    version: '2024.1',
+    reviewStatus: 'REVIEWED' as const,
+    excerpt:
+      'Atal Bandhkam Kamgar Awas Yojana: Financial subsidy of up to Rs. 2,00,000 for construction or purchase of a permanent house, in convergence with Pradhan Mantri Awas Yojana (PMAY). Eligibility conditions: Worker must have at least 1 year of continuous active registration with MAHABOCW, own land/kutcha house, and must not have received prior housing assistance.',
+    reviewerNotes:
+      'Government Resolution No. BCA-2018/C.R.108/Lab-7. Financial assistance is conditional on 1-year active registration and PMAY eligibility convergence.',
+  },
+  {
+    id: 'MAHABOCW-SCH-EDU',
+    title: 'MAHABOCW Kamgar Kalyan Educational Assistance & Scholarships',
+    url: 'https://mahabocw.in/en/educational-schemes/',
+    sourceType: 'GOVERNMENT_RESOLUTION',
+    checkedAt: new Date('2026-11-18T00:00:00Z'),
+    version: '2024.1',
+    reviewStatus: 'REVIEWED' as const,
+    excerpt:
+      'Educational assistance for children of registered construction workers: Class 1-7: Rs. 2,500/yr; Class 8-10: Rs. 5,000/yr; Class 11-12: Rs. 10,000/yr; Degree courses: Rs. 20,000/yr; Engineering Degree: Rs. 60,000/yr; Medical (MBBS/BDS): Rs. 1,00,000/yr. Requires active registration and minimum 75% attendance.',
+    reviewerNotes:
+      'Direct benefit transfer (DBT) into student or parent bank account. Covers up to 2 children per registered family.',
   },
 ];
 

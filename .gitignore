@@ -17,6 +17,8 @@ build/
 .expo/
 web-build/
 *.tsbuildinfo
+apps/mobile/android/
+apps/mobile/ios/
 
 # Prisma
 dev.db
@@ -39,3 +41,30 @@ Thumbs.db
 # Test coverage
 coverage/
 .nyc_output/
+
+# Local media / walkthrough recordings / private audio & large renders
+artifacts/*
+!artifacts/**/*.md
+record_walkthrough.js
+*.mp4
+*.mov
+*.webm
+*.m4a
+*.wav
+*.mp3
+*.apk
+*.aab
+build-output/
+
+# Raw unoptimised artwork dump & legacy root deck (production assets live in apps/mobile/assets/)
+/Assets/
+/THE-UNDERDOCS---HAQ.pdf
+
+# Product film heavy/generated outputs (source code, storyboard & scripts remain tracked)
+film/renders/
+film/footage/
+film/audio/stems/
+film/public/
+film/node_modules/
+
+
