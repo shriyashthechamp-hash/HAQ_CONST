@@ -5,6 +5,8 @@ import { Colors } from '../theme/colors';
 import { Typography } from '../theme/typography';
 import { Spacing, Radius } from '../theme/spacing';
 import { DocumentStatus } from '@haq/shared';
+import { HapticFeedback } from '../services/haptics';
+import { AnimatedPressable } from './animations/AnimatedPressable';
 
 export interface DocumentRowProps {
   id: string;
@@ -75,12 +77,27 @@ export const DocumentRow: React.FC<DocumentRowProps> = ({
 
   const badge = getStatusBadge();
 
+  const leftRuleColor = isAvailable
+    ? Colors.mutedSage
+    : isActionReq
+    ? Colors.terracotta
+    : isNeedsVerification
+    ? Colors.harvestSaffron
+    : Colors.stone;
+
   return (
-    <View style={[styles.container, isAvailable && styles.containerAvailable]}>
+    <View style={[styles.container, isAvailable && styles.containerAvailable, { borderLeftWidth: 3.5, borderLeftColor: leftRuleColor }]}>
       <View style={styles.mainRow}>
         <TouchableOpacity
           style={[styles.checkbox, isAvailable && styles.checkboxChecked]}
-          onPress={onToggleStatus}
+          onPress={() => {
+            HapticFeedback.selection();
+            onToggleStatus?.();
+          }}
+          hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+          accessibilityRole="checkbox"
+          accessibilityState={{ checked: isAvailable }}
+          accessibilityLabel={`${title} — ${badge.label}`}
           activeOpacity={0.8}
         >
           {isAvailable && <Ionicons name="checkmark" size={16} color={Colors.textInverse} />}
@@ -111,17 +128,18 @@ export const DocumentRow: React.FC<DocumentRowProps> = ({
       </View>
 
       {onPressFormV && (
-        <TouchableOpacity
+        <AnimatedPressable
           style={styles.formVActionBtn}
           onPress={onPressFormV}
-          activeOpacity={0.8}
+          haptic="light"
+          accessibilityRole="button"
         >
           <Ionicons name="document-text-outline" size={15} color={Colors.primary} style={{ marginRight: 6 }} />
           <Text style={styles.formVActionText}>
             {language === 'mr' ? 'कंत्राटदार अर्ज मसुदा तयार करा' : language === 'hi' ? 'ठेकेदार आवेदन पत्र तैयार करें' : 'Generate Form-V Request Letter'}
           </Text>
           <Ionicons name="chevron-forward" size={14} color={Colors.primary} />
-        </TouchableOpacity>
+        </AnimatedPressable>
       )}
     </View>
   );

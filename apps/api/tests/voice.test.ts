@@ -153,17 +153,15 @@ afterAll(async () => {
 // ─────────────────────────────────────────────────────────────────────────────
 // 1. Modern Premium Design System Tokens
 // ─────────────────────────────────────────────────────────────────────────────
-describe('1. Modern Premium Design System Verification', () => {
-  it('Enforces official brand color palette tokens', () => {
-    expect(Colors.primary).toBe('#101A3A'); // Deep Midnight Navy
-    expect(Colors.background).toBe('#FAF8F3'); // Warm Ivory
-    expect(Colors.accent).toBe('#F59A23'); // Saffron Orange
-    expect(Colors.secondary).toBe('#687386'); // Muted Slate
-    expect(Colors.surface).toBe('#FFFFFF'); // Pure White
-    expect(Colors.border).toBe('#E9E5DC'); // Soft Warm Grey
-    expect(Colors.success).toBe('#23865A'); // Refined Green
-    expect(Colors.warning).toBe('#D78A24'); // Warm Amber
-    expect(Colors.error).toBe('#C74B4B'); // Muted Red
+describe('1. Swiss Editorial × Warm Humanism Design System Verification', () => {
+  it('Enforces approved brand color palette tokens', () => {
+    expect(Colors.primary).toBe('#18243A'); // Ink Navy
+    expect(Colors.background).toBe('#F7F4EC'); // Warm Paper
+    expect(Colors.accent).toBe('#E99A37'); // Harvest Saffron
+    expect(Colors.terracotta).toBe('#C96D52'); // Terracotta
+    expect(Colors.mutedSage).toBe('#718573'); // Muted Sage
+    expect(Colors.border).toBe('#E7E1D6'); // Stone
+    expect(Colors.surface).toBe('#FFFFFF'); // Crisp Editorial White
   });
 
   it('Defines typography tokens with proper contrast and line heights', () => {

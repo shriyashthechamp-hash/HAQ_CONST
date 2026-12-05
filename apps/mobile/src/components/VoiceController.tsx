@@ -12,10 +12,15 @@ import { Colors } from '../theme/colors';
 import { Typography } from '../theme/typography';
 import { Spacing, Radius, Shadows } from '../theme/spacing';
 import { VoiceState } from '../services/voiceStateMachine';
+import { VoiceWaveform } from './voice/VoiceWaveform';
+import { HapticFeedback } from '../services/haptics';
+import { useReducedMotion } from '../hooks/useReducedMotion';
 
 interface VoiceControllerProps {
   state: VoiceState;
   durationMs: number;
+  /** Normalized real microphone metering amplitude (0.0 to 1.0) */
+  meteringLevel?: number;
   onStartRecording: () => void;
   onStopRecording: () => void;
   onCancelRecording?: () => void;
@@ -31,6 +36,7 @@ interface VoiceControllerProps {
 export const VoiceController: React.FC<VoiceControllerProps> = ({
   state,
   durationMs,
+  meteringLevel = 0.2,
   onStartRecording,
   onStopRecording,
   onCancelRecording,
@@ -38,17 +44,18 @@ export const VoiceController: React.FC<VoiceControllerProps> = ({
   language = 'mr',
 }) => {
   const pulseAnim = useRef(new Animated.Value(1)).current;
+  const reducedMotion = useReducedMotion();
 
   const isRecording = state === 'recording';
   const isTranscribing = state === 'transcribing';
   const isProcessing = state === 'processing';
 
   useEffect(() => {
-    if (isRecording) {
-      Animated.loop(
+    if (isRecording && !reducedMotion) {
+      const loop = Animated.loop(
         Animated.sequence([
           Animated.timing(pulseAnim, {
-            toValue: 1.25,
+            toValue: 1.24,
             duration: 750,
             useNativeDriver: true,
           }),
@@ -58,11 +65,13 @@ export const VoiceController: React.FC<VoiceControllerProps> = ({
             useNativeDriver: true,
           }),
         ])
-      ).start();
+      );
+      loop.start();
+      return () => loop.stop();
     } else {
       pulseAnim.setValue(1);
     }
-  }, [isRecording, pulseAnim]);
+  }, [isRecording, pulseAnim, reducedMotion]);
 
   const formatDuration = (ms: number) => {
     const totalSec = Math.floor(ms / 1000);
@@ -103,8 +112,10 @@ export const VoiceController: React.FC<VoiceControllerProps> = ({
   const handlePress = () => {
     if (disabled || isTranscribing || isProcessing) return;
     if (isRecording) {
+      HapticFeedback.lightTap();
       onStopRecording();
     } else {
+      HapticFeedback.mediumTap();
       onStartRecording();
     }
   };
@@ -115,11 +126,24 @@ export const VoiceController: React.FC<VoiceControllerProps> = ({
         <View style={styles.timerRow}>
           <View style={styles.recordingDot} />
           <Text style={styles.timerText}>{formatDuration(durationMs)}</Text>
+          <View style={{ marginLeft: Spacing.sm }}>
+            <VoiceWaveform
+              active={isRecording}
+              level={meteringLevel}
+              barCount={7}
+              color={Colors.terracotta}
+              maxHeight={18}
+            />
+          </View>
           {onCancelRecording && (
             <TouchableOpacity
-              onPress={onCancelRecording}
+              onPress={() => {
+                HapticFeedback.selection();
+                onCancelRecording();
+              }}
               style={styles.cancelChip}
               hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+              accessibilityRole="button"
             >
               <Text style={styles.cancelText}>
                 {language === 'mr' ? 'रद्द करा' : language === 'hi' ? 'रद्द करें' : 'Cancel'}
@@ -214,28 +238,33 @@ const styles = StyleSheet.create({
   buttonWrapper: {
     alignItems: 'center',
     justifyContent: 'center',
-    width: 80,
-    height: 80,
+    width: 92,
+    height: 92,
   },
   pulseRing: {
     position: 'absolute',
-    width: 76,
-    height: 76,
-    borderRadius: 38,
-    backgroundColor: Colors.accentGlow,
+    width: 86,
+    height: 86,
+    borderRadius: 43,
+    backgroundColor: Colors.terracottaSurface,
+    borderWidth: 1,
+    borderColor: Colors.terracottaBorder,
   },
   micButton: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
-    backgroundColor: Colors.accent,
+    width: 68,
+    height: 68,
+    borderRadius: 34,
+    backgroundColor: Colors.inkNavy,
+    borderWidth: 2,
+    borderColor: Colors.harvestSaffron,
     alignItems: 'center',
     justifyContent: 'center',
-    ...Shadows.floatingMic,
+    ...Shadows.md,
   },
   micButtonActive: {
-    backgroundColor: Colors.error,
-    shadowColor: Colors.error,
+    backgroundColor: Colors.terracotta,
+    borderColor: Colors.pureWhite,
+    shadowColor: Colors.terracotta,
   },
   micButtonDisabled: {
     backgroundColor: Colors.secondary,

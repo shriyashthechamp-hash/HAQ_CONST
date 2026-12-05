@@ -18,6 +18,10 @@ import { useApp } from '../src/context/AppContext';
 import { HeaderBar } from '../src/components/HeaderBar';
 import { BottomNav } from '../src/components/BottomNav';
 import { SourceCitationCard } from '../src/components/SourceCitationCard';
+import { HeritageBackground } from '../src/components/heritage/HeritageBackground';
+import { HeritageIllustrationBanner } from '../src/components/heritage/HeritageIllustrationBanner';
+import { HeritageBand } from '../src/components/heritage/HeritageBand';
+import { HaqAssets } from '../src/assets';
 import { ApiService } from '../src/services/api';
 import { EligibilityAssessmentResult, QuestionnaireAnswers } from '@haq/shared';
 import { VoiceGuidanceButton } from '../src/components/VoiceGuidanceButton';
@@ -205,9 +209,9 @@ export default function EligibilityScreen() {
                     title: { en: '90 Days Work Incomplete', mr: '९० दिवस काम अपूर्ण', hi: '९० दिन कार्य अपूर्ण' },
                     status: 'FAILED' as const,
                     explanation: {
-                      en: 'Must complete at least 90 days construction work in past 12 months under Rule 282.',
-                      mr: 'नियम २८२ अन्वये मागील १२ महिन्यांत किमान ९० दिवस बांधकाम काम पूर्ण असणे आवश्यक आहे.',
-                      hi: 'नियम २८२ के तहत पिछले १२ महीनों में न्यूनतम ९० दिन निर्माण कार्य आवश्यक है।',
+                      en: 'Must complete at least 90 days construction work in past 12 months under Rule 33(1) of Maharashtra BOCW Rules, 2007.',
+                      mr: 'महाराष्ट्र इमारत व इतर बांधकाम कामगार नियम २००७, नियम ३३(१) अन्वये मागील १२ महिन्यांत किमान ९० दिवस बांधकाम काम पूर्ण असणे आवश्यक आहे.',
+                      hi: 'महाराष्ट्र भवन एवं अन्य संनिर्माण कर्मकार नियमावली २००७, नियम ३३(१) के तहत पिछले १२ महीनों में न्यूनतम ९० दिन निर्माण कार्य आवश्यक है।',
                     },
                     sourceCitation: {
                       sourceId: 'MAHABOCW-SRC-FORM-05',
@@ -251,8 +255,11 @@ export default function EligibilityScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <HeaderBar />
+    <HeritageBackground
+      variant={result?.assessmentStatus === 'PRELIMINARY_SATISFIED' ? 'celebration' : 'architectural'}
+    >
+      <SafeAreaView style={styles.safeArea}>
+        <HeaderBar />
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         {/* Title Header */}
@@ -262,6 +269,35 @@ export default function EligibilityScreen() {
         </View>
 
         {!result ? (
+          <>
+          <HeritageIllustrationBanner
+            source={HaqAssets.illustrations.workerHeroBlueprint}
+            eyebrow={
+              language === 'mr'
+                ? 'प्राथमिक पात्रता तपासणी • नियम ३३(१)'
+                : language === 'hi'
+                ? 'प्रारंभिक पात्रता जांच • नियम ३३(१)'
+                : 'PRELIMINARY CHECK • RULE 33(1)'
+            }
+            title={
+              language === 'mr'
+                ? '४ सोप्या प्रश्नांत पात्रता जाणून घ्या'
+                : language === 'hi'
+                ? '४ सरल प्रश्नों में पात्रता जानें'
+                : 'Check your statutory eligibility in 4 steps'
+            }
+            subtitle={
+              language === 'mr'
+                ? 'केवळ प्राथमिक मार्गदर्शन — अंतिम निर्णय MAHABOCW मंडळाचा असतो.'
+                : language === 'hi'
+                ? 'केवल प्रारंभिक मार्गदर्शन — अंतिम निर्णय MAHABOCW मंडल का होता है।'
+                : 'Preliminary guidance only — official determination is by MAHABOCW.'
+            }
+            imageHeight={92}
+            layout="horizontal"
+            tone="clay"
+            accessibilityLabel="Construction worker reviewing blueprint illustration"
+          />
           <View style={styles.cardContainer}>
             {/* Modern Step Indicator */}
             <View style={styles.stepperContainer}>
@@ -601,9 +637,44 @@ export default function EligibilityScreen() {
               </TouchableOpacity>
             </View>
           </View>
+          </>
         ) : (
           /* RESULTS VIEW */
           <View style={styles.resultsContainer}>
+            {result.assessmentStatus === 'PRELIMINARY_SATISFIED' && (
+              <>
+                <HeritageIllustrationBanner
+                  source={HaqAssets.illustrations.workerMilestoneCelebration}
+                  eyebrow={
+                    language === 'mr'
+                      ? 'प्राथमिक अटी पूर्ण'
+                      : language === 'hi'
+                      ? 'प्रारंभिक मानदंड पूर्ण'
+                      : 'PRELIMINARY CRITERIA MET'
+                  }
+                  title={
+                    language === 'mr'
+                      ? 'तुम्ही नोंदणी तयारीसाठी सज्ज आहात'
+                      : language === 'hi'
+                      ? 'आप पंजीकरण तैयारी के लिए तैयार हैं'
+                      : 'Ready for document preparation'
+                  }
+                  subtitle={
+                    language === 'mr'
+                      ? 'कृपया पुढील टप्प्यात फॉर्म-५ आणि आधार कागदपत्रे तयार करा.'
+                      : language === 'hi'
+                      ? 'कृपया अगले चरण में फॉर्म-५ और आधार दस्तावेज तैयार करें।'
+                      : 'Proceed to prepare Form-V and identity documents for official submission.'
+                  }
+                  imageHeight={96}
+                  layout="horizontal"
+                  tone="brass"
+                  motionVariant="celebration"
+                  accessibilityLabel="Worker celebrating preliminary eligibility milestone"
+                />
+                <HeritageBand variant="paithani" height={16} rounded style={{ marginBottom: Spacing.md }} />
+              </>
+            )}
             {/* Status Banner */}
             <View
               style={[
@@ -731,14 +802,15 @@ export default function EligibilityScreen() {
       </ScrollView>
 
       <BottomNav />
-    </SafeAreaView>
+      </SafeAreaView>
+    </HeritageBackground>
   );
 }
 
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: Colors.backgroundWarm,
+    backgroundColor: 'transparent',
   },
   scrollContent: {
     paddingHorizontal: Spacing.screenPadding,

@@ -1,9 +1,10 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors } from '../theme/colors';
 import { Typography } from '../theme/typography';
-import { Spacing, Radius, Shadows } from '../theme/spacing';
+import { Spacing, Radius } from '../theme/spacing';
+import { AnimatedPressable } from './animations/AnimatedPressable';
 
 export interface SchemeCardProps {
   id: string;
@@ -13,14 +14,15 @@ export interface SchemeCardProps {
   benefitAmount?: string;
   eligibilityStatus?: 'ELIGIBLE' | 'POTENTIALLY_ELIGIBLE' | 'NEEDS_VERIFICATION' | 'INELIGIBLE';
   sourceId?: string;
+  tone?: 'elevated' | 'clay' | 'eucalyptus' | 'brass';
   onPress?: () => void;
   language?: string;
 }
 
 /**
- * Reusable Scheme Card — Modern Premium
- * Presents welfare schemes with clear criteria, source attribution,
- * and transparent preliminary eligibility states (never claiming guaranteed government grant).
+ * Earth & Elements Scheme Dossier Card.
+ * Differentiates welfare categories using deliberate Eucalyptus, Burnt Clay,
+ * and Antique Brass material washes instead of uniform white boxes.
  */
 export const SchemeCard: React.FC<SchemeCardProps> = ({
   title,
@@ -29,34 +31,78 @@ export const SchemeCard: React.FC<SchemeCardProps> = ({
   benefitAmount,
   eligibilityStatus,
   sourceId,
+  tone,
   onPress,
   language = 'mr',
 }) => {
+  const resolvedTone =
+    tone ||
+    (categoryTag === 'HOUSING'
+      ? 'clay'
+      : categoryTag === 'EDUCATION'
+      ? 'brass'
+      : categoryTag === 'REGISTRATION'
+      ? 'eucalyptus'
+      : 'elevated');
+
+  const toneTheme =
+    resolvedTone === 'clay'
+      ? {
+          cardBg: Colors.surfaceWarm,
+          cardBorder: Colors.borderClay,
+          accentRule: Colors.burntClay,
+          stripBg: Colors.pureWhite,
+          kickerColor: Colors.burntClayDeep,
+          ctaColor: Colors.burntClayDeep,
+        }
+      : resolvedTone === 'brass'
+      ? {
+          cardBg: Colors.surfaceBrass,
+          cardBorder: Colors.saffronBorder,
+          accentRule: Colors.antiqueBrass,
+          stripBg: Colors.pureWhite,
+          kickerColor: Colors.antiqueBrassDark,
+          ctaColor: Colors.forestJade,
+        }
+      : resolvedTone === 'eucalyptus'
+      ? {
+          cardBg: Colors.surfaceCool,
+          cardBorder: Colors.borderEucalyptus,
+          accentRule: Colors.eucalyptus,
+          stripBg: Colors.pureWhite,
+          kickerColor: Colors.eucalyptusDeep,
+          ctaColor: Colors.forestJade,
+        }
+      : {
+          cardBg: Colors.pureWhite,
+          cardBorder: Colors.warmLimestone,
+          accentRule: Colors.forestJade,
+          stripBg: Colors.naturalIvory,
+          kickerColor: Colors.burntClay,
+          ctaColor: Colors.forestJade,
+        };
   const getStatusBadge = () => {
     switch (eligibilityStatus) {
       case 'ELIGIBLE':
         return {
-          label: language === 'mr' ? 'प्राथमिक निकष पूर्ण' : language === 'hi' ? 'प्राथमिक पात्र' : 'Eligible Criteria',
-          bg: Colors.successSurface,
-          border: Colors.successBorder,
+          label: language === 'mr' ? 'प्राथमिक निकष पूर्ण' : language === 'hi' ? 'प्राथमिक पात्र' : 'Preliminary Fit',
+          bg: Colors.sageSurface,
+          border: Colors.sageBorder,
           text: Colors.success,
-          icon: 'checkmark-circle-outline' as const,
         };
       case 'POTENTIALLY_ELIGIBLE':
         return {
           label: language === 'mr' ? 'संभाव्य पात्र' : language === 'hi' ? 'संभावित पात्र' : 'Potentially Eligible',
-          bg: Colors.warningSurface,
-          border: Colors.warningBorder,
-          text: Colors.warning,
-          icon: 'information-circle-outline' as const,
+          bg: Colors.saffronSurface,
+          border: Colors.saffronBorder,
+          text: Colors.textAccent,
         };
       case 'INELIGIBLE':
         return {
           label: language === 'mr' ? 'अपात्र' : language === 'hi' ? 'अपात्र' : 'Not Eligible',
-          bg: Colors.errorSurface,
-          border: Colors.errorBorder,
+          bg: Colors.terracottaSurface,
+          border: Colors.terracottaBorder,
           text: Colors.error,
-          icon: 'close-circle-outline' as const,
         };
       default:
         return null;
@@ -66,59 +112,79 @@ export const SchemeCard: React.FC<SchemeCardProps> = ({
   const badge = getStatusBadge();
 
   return (
-    <TouchableOpacity
-      style={styles.card}
+    <AnimatedPressable
+      style={[
+        styles.card,
+        {
+          backgroundColor: toneTheme.cardBg,
+          borderColor: toneTheme.cardBorder,
+          borderLeftWidth: 4,
+          borderLeftColor: toneTheme.accentRule,
+        },
+      ]}
       onPress={onPress}
-      activeOpacity={onPress ? 0.8 : 1}
+      haptic={onPress ? 'light' : 'none'}
       disabled={!onPress}
+      accessibilityRole={onPress ? 'button' : undefined}
+      accessibilityLabel={`${title}. ${benefitAmount || ''}`}
     >
       <View style={styles.topRow}>
-        {categoryTag && (
-          <View style={styles.categoryBadge}>
-            <Text style={styles.categoryText}>{categoryTag}</Text>
-          </View>
+        {categoryTag ? (
+          <Text style={[styles.categoryKicker, { color: toneTheme.kickerColor }]}>{categoryTag}</Text>
+        ) : (
+          <View />
         )}
-        {badge && (
+        {badge ? (
           <View style={[styles.statusBadge, { backgroundColor: badge.bg, borderColor: badge.border }]}>
-            <Ionicons name={badge.icon} size={13} color={badge.text} style={{ marginRight: 4 }} />
             <Text style={[styles.statusText, { color: badge.text }]}>{badge.label}</Text>
           </View>
-        )}
+        ) : null}
       </View>
 
       <Text style={styles.title}>{title}</Text>
-      <Text style={styles.description} numberOfLines={3}>{description}</Text>
+      <Text style={styles.description} numberOfLines={3}>
+        {description}
+      </Text>
 
-      <View style={styles.footerRow}>
-        {benefitAmount && (
-          <View style={styles.benefitBox}>
-            <Text style={styles.benefitLabel}>
-              {language === 'mr' ? 'अनुदान / लाभ:' : language === 'hi' ? 'लाभ राशि:' : 'Benefit:'}
-            </Text>
-            <Text style={styles.benefitValue}>{benefitAmount}</Text>
-          </View>
-        )}
+      {benefitAmount ? (
+        <View style={[styles.benefitStrip, { backgroundColor: toneTheme.stripBg }]}>
+          <Text style={styles.benefitLabel}>
+            {language === 'mr' ? 'अनुदान / लाभ' : language === 'hi' ? 'लाभ राशि' : 'STATUTORY BENEFIT'}
+          </Text>
+          <Text style={styles.benefitValue}>{benefitAmount}</Text>
+        </View>
+      ) : null}
 
-        {sourceId && (
-          <View style={styles.sourceBox}>
-            <Ionicons name="shield-checkmark" size={12} color={Colors.secondary} style={{ marginRight: 3 }} />
+      <View style={styles.metaRow}>
+        {sourceId ? (
+          <View style={styles.sourceTag}>
+            <Ionicons name="shield-checkmark" size={11} color={Colors.eucalyptusDeep} />
             <Text style={styles.sourceText}>{sourceId}</Text>
           </View>
+        ) : (
+          <View />
         )}
+        {onPress ? (
+          <View style={styles.moreLink}>
+            <Text style={[styles.moreLinkText, { color: toneTheme.ctaColor }]}>
+              {language === 'mr' ? 'तपशील' : language === 'hi' ? 'विवरण' : 'Details'}
+            </Text>
+            <Ionicons name="arrow-forward" size={12} color={toneTheme.ctaColor} />
+          </View>
+        ) : null}
       </View>
-    </TouchableOpacity>
+    </AnimatedPressable>
   );
 };
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.pureWhite,
     borderRadius: Radius.lg,
     borderWidth: 1,
-    borderColor: Colors.border,
-    padding: Spacing.cardPadding,
+    borderColor: Colors.stone,
+    padding: Spacing.lg,
     marginBottom: Spacing.md,
-    ...Shadows.card,
   },
   topRow: {
     flexDirection: 'row',
@@ -126,70 +192,85 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: Spacing.sm,
   },
-  categoryBadge: {
-    backgroundColor: Colors.warmIvory,
-    paddingHorizontal: Spacing.sm,
-    paddingVertical: 2,
-    borderRadius: Radius.xs,
-    borderWidth: 1,
-    borderColor: Colors.border,
-  },
-  categoryText: {
-    ...Typography.meta,
-    color: Colors.textSecondary,
-    fontWeight: '600',
+  categoryKicker: {
+    ...Typography.editorialKicker,
+    fontSize: 10,
+    color: Colors.terracotta,
   },
   statusBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
     paddingHorizontal: Spacing.sm,
     paddingVertical: 3,
-    borderRadius: Radius.full,
+    borderRadius: Radius.xs,
     borderWidth: 1,
   },
   statusText: {
-    ...Typography.badgeText,
-    fontSize: 11,
+    fontSize: 10.5,
+    fontWeight: '700',
   },
   title: {
     ...Typography.cardTitle,
-    color: Colors.textPrimary,
-    marginBottom: Spacing.xs,
+    fontSize: 16.5,
+    lineHeight: 23,
+    fontWeight: '700',
+    color: Colors.inkNavy,
+    marginBottom: 4,
   },
   description: {
     ...Typography.bodySecondary,
-    color: Colors.textSecondary,
+    fontSize: 13,
+    lineHeight: 19,
+    color: Colors.secondaryText,
     marginBottom: Spacing.md,
   },
-  footerRow: {
+  benefitStrip: {
+    backgroundColor: Colors.warmPaper,
+    borderRadius: Radius.md,
+    borderWidth: 1,
+    borderColor: Colors.stone,
+    paddingHorizontal: Spacing.md,
+    paddingVertical: Spacing.sm + 2,
+    marginBottom: Spacing.md,
+  },
+  benefitLabel: {
+    fontSize: 9.5,
+    fontWeight: '700',
+    letterSpacing: 0.9,
+    textTransform: 'uppercase',
+    color: Colors.mutedText,
+    marginBottom: 3,
+  },
+  benefitValue: {
+    ...Typography.labelMedium,
+    fontSize: 13.5,
+    lineHeight: 20,
+    fontWeight: '700',
+    color: Colors.inkNavy,
+  },
+  metaRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingTop: Spacing.sm,
-    borderTopWidth: 1,
-    borderTopColor: Colors.borderSubtle,
   },
-  benefitBox: {
+  sourceTag: {
     flexDirection: 'row',
     alignItems: 'center',
-  },
-  benefitLabel: {
-    ...Typography.caption,
-    color: Colors.textSecondary,
-    marginRight: 4,
-  },
-  benefitValue: {
-    ...Typography.badgeText,
-    color: Colors.accent,
-  },
-  sourceBox: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    gap: 4,
   },
   sourceText: {
     ...Typography.meta,
-    fontSize: 10,
-    color: Colors.textMuted,
+    fontSize: 10.5,
+    fontWeight: '600',
+    color: Colors.mutedText,
+  },
+  moreLink: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  moreLinkText: {
+    ...Typography.badgeText,
+    fontSize: 11.5,
+    fontWeight: '700',
+    color: Colors.inkNavy,
   },
 });
-

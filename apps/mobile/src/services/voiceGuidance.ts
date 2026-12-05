@@ -126,20 +126,20 @@ export class VoiceGuidanceService {
     switch (key) {
       case 'ELIGIBILITY_ELIGIBLE':
         if (lang === 'mr') {
-          return 'अभिनंदन! तुम्ही महाराष्ट्र इमारत व इतर बांधकाम कामगार मंडळासाठी पात्र आहात. मागील १२ महिन्यांत ९० दिवस काम केल्यामुळे तुम्हाला नोंदणी करता येईल. आता कागदपत्रे तपासा.';
+          return 'तुमच्या दिलेल्या माहितीनुसार तुम्ही महाराष्ट्र इमारत व इतर बांधकाम कामगार मंडळासाठी प्राथमिकदृष्ट्या पात्र दिसता. कृपया लक्षात घ्या: अधिकृत नोंदणी व लाभ मंडळाकडून कागदपत्रे व ९० दिवसांच्या प्रमाणपत्राची पडताळणी झाल्यानंतरच मंजूर केले जातात. आता कागदपत्रे तपासा.';
         } else if (lang === 'hi') {
-          return 'बधाई हो! आप महाराष्ट्र भवन एवं अन्य निर्माण श्रमिक कल्याण बोर्ड के लिए पात्र हैं। पिछले १२ महीनों में ९० दिन कार्य करने के आधार पर आप पंजीकरण करा सकते हैं।';
+          return 'आपके द्वारा दी गई जानकारी के अनुसार आप महाराष्ट्र भवन एवं अन्य संनिर्माण कर्मकार कल्याण मंडल के लिए प्रथम दृष्टया पात्र प्रतीत होते हैं। कृपया ध्यान दें: अंतिम आधिकारिक पंजीकरण व लाभ मंडल द्वारा दस्तावेजों के सत्यापन के पश्चात ही स्वीकृत होते हैं।';
         } else {
-          return 'Congratulations! You are eligible for the Maharashtra Building and Construction Workers Board based on completing 90 days of work in the past 12 months.';
+          return 'Based on your answers, you appear preliminarily eligible for the Maharashtra Building and Construction Workers Board. Please note: Official registration and benefits are subject to document verification and approval by the Board.';
         }
 
       case 'ELIGIBILITY_NOT_ELIGIBLE':
         if (lang === 'mr') {
-          return 'सध्या तुम्ही या योजनेसाठी पात्र नाही. नियमानुसार मागील १२ महिन्यांत किमान ९० दिवस बांधकाम काम पूर्ण असणे अनिवार्य आहे. ९० दिवस पूर्ण झाल्यावर पुन्हा अर्ज करा.';
+          return 'सध्या तुम्ही या योजनेसाठी पात्र दिसत नाही. नियमानुसार मागील १२ महिन्यांत किमान ९० दिवस बांधकाम काम पूर्ण असणे अनिवार्य आहे. ९० दिवस पूर्ण झाल्यावर पुन्हा अर्ज करा.';
         } else if (lang === 'hi') {
-          return 'वर्तमान में आप इस योजना के लिए पात्र नहीं हैं। नियमानुसार पिछले १२ महीनों में कम से कम ९० दिन निर्माण कार्य पूरा होना अनिवार्य है।';
+          return 'वर्तमान में आप इस योजना के लिए पात्र प्रतीत नहीं होते। नियमानुसार पिछले १२ महीनों में कम से कम ९० दिन निर्माण कार्य पूरा होना अनिवार्य है।';
         } else {
-          return 'Currently you do not meet the requirement. Minimum 90 days of construction work within the past 12 months is mandatory under Rule 282.';
+          return 'Currently you do not meet the requirement. Minimum 90 days of construction work within the past 12 months is mandatory under Rule 33(1) of Maharashtra BOCW Rules.';
         }
 
       case 'CHECKLIST_NEXT':

@@ -20,6 +20,10 @@ import { Spacing, Radius, Shadows } from '../src/theme/spacing';
 import { useApp } from '../src/context/AppContext';
 import { HeaderBar } from '../src/components/HeaderBar';
 import { BottomNav } from '../src/components/BottomNav';
+import { HeritageBackground } from '../src/components/heritage/HeritageBackground';
+import { HeritageIllustrationBanner } from '../src/components/heritage/HeritageIllustrationBanner';
+import { HeritageBand } from '../src/components/heritage/HeritageBand';
+import { HaqAssets } from '../src/assets';
 import { FormVGeneratorService } from '../src/services/formVGenerator';
 import { CertifierType, FormVDocumentType, FormVParams } from '@haq/shared';
 
@@ -110,8 +114,9 @@ export default function FormVScreen() {
   ];
 
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <HeaderBar />
+    <HeritageBackground variant="architectural">
+      <SafeAreaView style={styles.safeArea}>
+        <HeaderBar />
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         {/* Title Header with Back Navigation */}
@@ -135,6 +140,37 @@ export default function FormVScreen() {
           </Text>
         </View>
 
+        {/* Verified Dossier Heritage Illustration Banner + Paithani Trim */}
+        <HeritageIllustrationBanner
+          source={HaqAssets.illustrations.workerVerifiedDossier}
+          eyebrow={
+            language === 'mr'
+              ? 'मसुदा प्रमाणपत्र • सही-शिक्क्यासाठी सज्ज'
+              : language === 'hi'
+              ? 'प्रारूप प्रमाण पत्र • हस्ताक्षर-मुहर हेतु तैयार'
+              : 'DRAFT FOR ATTESTATION • RULE 33(1)'
+          }
+          title={
+            language === 'mr'
+              ? '९० दिवस कामाचे फॉर्म-५ प्रमाणपत्र मसुदा'
+              : language === 'hi'
+              ? '९० दिन कार्य फॉर्म-५ प्रमाण पत्र प्रारूप'
+              : 'Prepare Draft Form-V for Official Attestation'
+          }
+          subtitle={
+            language === 'mr'
+              ? 'प्रिंट करून कंत्राटदार, ग्रामसेवक किंवा महापालिका अधिकाऱ्यांची सही-शिक्का घ्या.'
+              : language === 'hi'
+              ? 'प्रिंट कर ठेकेदार, ग्रामसेवक या नगर निगम अधिकारी के हस्ताक्षर-मुहर लें।'
+              : 'Print and obtain official signature & stamp from contractor, Gramsevak, or Municipal officer.'
+          }
+          imageHeight={90}
+          layout="horizontal"
+          tone="brass"
+          accessibilityLabel="Construction worker holding verified Form-V dossier"
+        />
+        <HeritageBand variant="paithani" height={16} rounded style={{ marginBottom: Spacing.md }} />
+
         {/* Official Statutory Provenance Banner */}
         <View style={styles.provenanceBanner}>
           <Ionicons name="ribbon-outline" size={24} color={Colors.accentSaffronDark} style={{ marginTop: 2 }} />
@@ -144,10 +180,10 @@ export default function FormVScreen() {
             </Text>
             <Text style={styles.provenanceText}>
               {language === 'mr'
-                ? 'महाराष्ट्र इमारत व इतर बांधकाम कामगार नियम २००७, नियम २८२ अन्वये विहित केलेला अधिकृत नमुना. हे पत्र भरून कंत्राटदार किंवा ग्रामसेवक यांच्याकडून सही-शिक्का घेणे आवश्यक आहे.'
+                ? 'महाराष्ट्र इमारत व इतर बांधकाम कामगार नियम २००७, नियम ३३(१) आणि कायदा कलम १२(२) अन्वये विहित केलेला नमुना. हे पत्र भरून कंत्राटदार किंवा ग्रामसेवक यांच्याकडून सही-शिक्का घेणे आवश्यक आहे.'
                 : language === 'hi'
-                ? 'महाराष्ट्र भवन एवं अन्य निर्माण श्रमिक नियम २००७, नियम २८२ के तहत विहित आधिकारिक प्रारूप। इस पर ठेकेदार या ग्रामसेवक के हस्ताक्षर व मुहर अनिवार्य हैं।'
-                : 'Prescribed under Maharashtra BOCW Rules 2007, Rule 282. Must be certified with signature and stamp from contractor or Gramsevak.'}
+                ? 'महाराष्ट्र भवन एवं अन्य संनिर्माण कर्मकार नियमावली २००७, नियम ३३(१) व अधिनियम की धारा १२(२) के तहत विहित प्रारूप। इस पर ठेकेदार या ग्रामसेवक के हस्ताक्षर व मुहर अनिवार्य हैं।'
+                : 'Prescribed under Maharashtra BOCW Rules 2007, Rule 33(1) read with Section 12(2) of the Act. Must be certified with signature and stamp from contractor or Gramsevak.'}
             </Text>
           </View>
         </View>
@@ -386,10 +422,10 @@ export default function FormVScreen() {
                 <Text style={styles.docMainTitle}>
                   {docType === 'FORM_V_CERTIFICATE' ? 'नमुना क्रमांक ५ (FORM - V)' : 'कंत्राटदाराकडे अर्ज (APPLICATION)'}
                 </Text>
-                <Text style={styles.docSubTitle}>[ नियम २८२ पहा / See Rule 282 ]</Text>
+                <Text style={styles.docSubTitle}>[ नियम ३३(१) व कलम १२(२) पहा / See Rule 33(1) & Sec 12(2) ]</Text>
                 <Text style={styles.docCertTitle}>
                   {docType === 'FORM_V_CERTIFICATE'
-                    ? '९० दिवस काम केल्याचे प्रमाणपत्र (CERTIFICATE OF 90 DAYS WORK)'
+                    ? '९० दिवस कामाच्या प्रमाणपत्राचा मसुदा (DRAFT 90-DAY WORK CERTIFICATE FOR ATTESTATION)'
                     : 'फॉर्म-५ प्रमाणपत्र मिळण्याबाबत विनंती अर्ज'}
                 </Text>
               </View>
@@ -498,14 +534,15 @@ export default function FormVScreen() {
       </ScrollView>
 
       <BottomNav />
-    </SafeAreaView>
+      </SafeAreaView>
+    </HeritageBackground>
   );
 }
 
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: Colors.backgroundWarm,
+    backgroundColor: 'transparent',
   },
   scrollContent: {
     paddingHorizontal: Spacing.screenPadding,

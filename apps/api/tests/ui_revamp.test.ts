@@ -76,20 +76,21 @@ describe('HAQ 2.0 — Phase 3 Mobile UI Revamp & Screen Verification Tests', () 
     });
   });
 
-  describe('2. Modern Premium Design Tokens & Accessibility', () => {
-    it('palette includes all mandatory brand colors', () => {
-      expect(Colors.midnightNavy).toBe('#101A3A');
-      expect(Colors.primary).toBe('#101A3A');
-      expect(Colors.warmIvory).toBe('#FAF8F3');
-      expect(Colors.background).toBe('#FAF8F3');
-      expect(Colors.saffronOrange).toBe('#F59A23');
-      expect(Colors.accent).toBe('#F59A23');
-      expect(Colors.mutedSlate).toBe('#687386');
-      expect(Colors.secondary).toBe('#687386');
+  describe('2. Earth & Elements Heritage Design Tokens & Accessibility', () => {
+    it('palette includes all approved Earth & Elements brand colors', () => {
+      expect(Colors.forestJade).toBe('#173F38');
+      expect(Colors.primary).toBe('#173F38');
+      expect(Colors.naturalIvory).toBe('#F3EFE5');
+      expect(Colors.background).toBe('#F3EFE5');
+      expect(Colors.antiqueBrass).toBe('#C49A5A');
+      expect(Colors.accent).toBe('#C49A5A');
+      expect(Colors.burntClay).toBe('#A9634E');
+      expect(Colors.eucalyptus).toBe('#82958A');
+      expect(Colors.warmLimestone).toBe('#DCD8CC');
+      expect(Colors.border).toBe('#DCD8CC');
+      expect(Colors.charcoalMoss).toBe('#29332F');
       expect(Colors.pureWhite).toBe('#FFFFFF');
       expect(Colors.surface).toBe('#FFFFFF');
-      expect(Colors.softGrey).toBe('#E9E5DC');
-      expect(Colors.border).toBe('#E9E5DC');
     });
 
     it('spacing enforces minimum 48px touch targets for accessibility', () => {

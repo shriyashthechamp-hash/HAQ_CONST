@@ -12,7 +12,8 @@
       "backgroundColor": "#101A3A"
     },
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.haq.benefits"
     },
     "android": {
       "package": "com.haq.benefits",

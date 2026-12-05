@@ -23,6 +23,9 @@ export interface KnowledgeSourceCitation {
   title: string;
   url: string;
   excerpt: string;
+  verifiedAt?: string;
+  statutoryProvision?: string;
+  authorityLevel?: 'STATUTORY_BOARD' | 'CENTRAL_ACT' | 'STATE_RULES' | 'DISTRICT_OFFICE';
 }
 
 export interface KnowledgeSource {

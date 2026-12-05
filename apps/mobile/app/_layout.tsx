@@ -1,18 +1,27 @@
 import React from 'react';
-import { View, StyleSheet } from 'react-native';
-import { Slot } from 'expo-router';
+import { StyleSheet } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { AppProvider } from '../src/context/AppContext';
 import { Colors } from '../src/theme/colors';
+import { Motion } from '../src/theme/motion';
 
 export default function RootLayout() {
   return (
-    <AppProvider>
-      <View style={styles.container}>
+    <GestureHandlerRootView style={styles.container}>
+      <AppProvider>
         <StatusBar style="dark" backgroundColor={Colors.background} />
-        <Slot />
-      </View>
-    </AppProvider>
+        <Stack
+          screenOptions={{
+            headerShown: false,
+            animation: 'fade_from_bottom',
+            animationDuration: Motion.duration.normal,
+            contentStyle: { backgroundColor: Colors.background },
+          }}
+        />
+      </AppProvider>
+    </GestureHandlerRootView>
   );
 }
 

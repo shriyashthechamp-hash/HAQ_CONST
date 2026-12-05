@@ -21,6 +21,11 @@ import { useApp } from '../src/context/AppContext';
 import { HeaderBar } from '../src/components/HeaderBar';
 import { BottomNav } from '../src/components/BottomNav';
 import { TaskCard } from '../src/components/TaskCard';
+import { AnimatedProgress } from '../src/components/animations/AnimatedProgress';
+import { HeritageBackground } from '../src/components/heritage/HeritageBackground';
+import { HeritageHeroCard } from '../src/components/heritage/HeritageHeroCard';
+import { HeritageIllustrationBanner } from '../src/components/heritage/HeritageIllustrationBanner';
+import { HaqAssets } from '../src/assets';
 import { ApiService } from '../src/services/api';
 import { ApplicationTaskItem, JourneyStage, JourneyStatusSummary } from '@haq/shared';
 import { VoiceGuidanceButton } from '../src/components/VoiceGuidanceButton';
@@ -246,8 +251,9 @@ export default function JourneyScreen() {
   ];
 
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <HeaderBar />
+    <HeritageBackground variant="storytelling">
+      <SafeAreaView style={styles.safeArea}>
+        <HeaderBar />
 
       <ScrollView
         contentContainerStyle={styles.scrollContent}
@@ -262,7 +268,7 @@ export default function JourneyScreen() {
 
         {/* Milestone Summary Card */}
         {journey && (
-          <View style={styles.heroCard}>
+          <HeritageHeroCard showPaithaniTrim showJaaliBackdrop style={{ marginBottom: Spacing.md }}>
             <View style={styles.heroHeader}>
               <View>
                 <Text style={styles.heroLabel}>{language === 'mr' ? 'सध्याचा नोंदणी टप्पा' : language === 'hi' ? 'वर्तमान पंजीकरण चरण' : 'CURRENT STAGE'}</Text>
@@ -283,15 +289,21 @@ export default function JourneyScreen() {
               </View>
             </View>
 
-            {/* Progress Bar */}
-            <View style={styles.progressBarTrack}>
-              <View style={[styles.progressBarFill, { width: `${Math.max(10, journey.progressPercent)}%` }]} />
+            {/* Smooth Animated Progress Bar */}
+            <View style={{ marginBottom: Spacing.md }}>
+              <AnimatedProgress
+                progress={Math.max(10, journey.progressPercent)}
+                height={8}
+                fillColor={Colors.antiqueBrass}
+                trackColor="rgba(243, 239, 229, 0.2)"
+                accessibilityLabel={t('journeyTitle')}
+              />
             </View>
 
             {/* What to do next */}
             {journey.whatToDoNext && (
               <View style={styles.nextBox}>
-                <Ionicons name="compass" size={20} color={Colors.accentSaffron} style={{ marginTop: 2 }} />
+                <Ionicons name="compass" size={20} color={Colors.antiqueBrass} style={{ marginTop: 2 }} />
                 <View style={styles.nextTextCol}>
                   <Text style={styles.nextBoxLabel}>{t('whatNextCardTitle')}</Text>
                   <Text style={styles.nextBoxContent}>
@@ -301,14 +313,14 @@ export default function JourneyScreen() {
               </View>
             )}
 
-            {/* Stage Advancement Action Button */}
+            {/* Stage Advancement Action Button (Burnt Clay Secondary CTA) */}
             {journey.currentStage === 'DOCUMENT_PREPARATION' && (
               <TouchableOpacity
-                style={styles.advanceBtn}
+                style={[styles.advanceBtn, { backgroundColor: Colors.burntClay }]}
                 onPress={handleAdvanceToPortalHandoff}
                 activeOpacity={0.88}
               >
-                <Text style={styles.advanceBtnText}>
+                <Text style={[styles.advanceBtnText, { color: Colors.textOnClay }]}>
                   {language === 'mr' ? 'पोर्टल हँडऑफकडे जा' : language === 'hi' ? 'पोर्टल हैंडऑफ पर जाएं' : 'Proceed to Portal Handoff'} →
                 </Text>
               </TouchableOpacity>
@@ -316,15 +328,45 @@ export default function JourneyScreen() {
 
             {journey.currentStage === 'PORTAL_HANDOFF' && (
               <TouchableOpacity
-                style={styles.advanceBtn}
+                style={[styles.advanceBtn, { backgroundColor: Colors.antiqueBrass }]}
                 onPress={() => setEvidenceModalVisible(true)}
                 activeOpacity={0.88}
               >
-                <Text style={styles.advanceBtnText}>{t('recordSubmissionBtn')} →</Text>
+                <Text style={[styles.advanceBtnText, { color: Colors.textOnBrass }]}>{t('recordSubmissionBtn')} →</Text>
               </TouchableOpacity>
             )}
-          </View>
+          </HeritageHeroCard>
         )}
+
+        {/* Deccan Heritage Architectural Roadmap Banner */}
+        <HeritageIllustrationBanner
+          source={HaqAssets.architecture.deccanFortGateway}
+          eyebrow={
+            language === 'mr'
+              ? 'सुरक्षित टप्प्याटप्प्याचा मार्ग'
+              : language === 'hi'
+              ? 'सुरक्षित चरणबद्ध मार्ग'
+              : 'VERIFIED 5-STAGE ROADMAP'
+          }
+          title={
+            language === 'mr'
+              ? 'पात्रतेपासून स्मार्ट कार्डपर्यंत प्रवास'
+              : language === 'hi'
+              ? 'पात्रता से स्मार्ट कार्ड तक का मार्ग'
+              : 'From eligibility check to official registration'
+          }
+          subtitle={
+            language === 'mr'
+              ? 'अधिकृत पोचपावती क्रमांकाशिवाय अर्ज "सादर" चिन्हांकित केला जात नाही.'
+              : language === 'hi'
+              ? 'आधिकारिक पावती संख्या के बिना आवेदन "जमा" चिह्नित नहीं होता।'
+              : 'Submission stage stays gated until you record an official acknowledgment slip.'
+          }
+          imageHeight={96}
+          layout="horizontal"
+          tone="clay"
+          accessibilityLabel="Deccan stone fort gateway architectural illustration"
+        />
 
         {/* 5-Stage Visual Timeline */}
         <View style={styles.sectionHeaderRow}>
@@ -552,14 +594,15 @@ export default function JourneyScreen() {
       </Modal>
 
       <BottomNav />
-    </SafeAreaView>
+      </SafeAreaView>
+    </HeritageBackground>
   );
 }
 
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: Colors.backgroundWarm,
+    backgroundColor: 'transparent',
   },
   scrollContent: {
     paddingHorizontal: Spacing.screenPadding,

@@ -21,14 +21,21 @@ import { useApp } from '../src/context/AppContext';
 import { HeaderBar } from '../src/components/HeaderBar';
 import { BottomNav } from '../src/components/BottomNav';
 import { DocumentRow } from '../src/components/DocumentRow';
+import { AnimatedProgress } from '../src/components/animations/AnimatedProgress';
+import { OfflineBanner } from '../src/components/common/OfflineBanner';
+import { HeritageBackground } from '../src/components/heritage/HeritageBackground';
+import { HeritageIllustrationBanner } from '../src/components/heritage/HeritageIllustrationBanner';
+import { HeritageBand } from '../src/components/heritage/HeritageBand';
+import { HaqAssets } from '../src/assets';
 import { ChecklistOfflineService } from '../src/services/checklistCache';
 import { CachedChecklistState, DocumentChecklistItem, DocumentStatus } from '@haq/shared';
 import { VoiceGuidanceButton } from '../src/components/VoiceGuidanceButton';
 import { VoiceGuidanceService } from '../src/services/voiceGuidance';
+import { HapticFeedback } from '../src/services/haptics';
 
 export default function DocumentsScreen() {
   const router = useRouter();
-  const { sessionId, t, language } = useApp();
+  const { sessionId, t, language, isBackendConnected, checkBackendHealth } = useApp();
 
   const [cacheState, setCacheState] = useState<CachedChecklistState | null>(null);
   const [items, setItems] = useState<DocumentChecklistItem[]>([]);
@@ -104,6 +111,12 @@ export default function DocumentsScreen() {
     setModalVisible(false);
     setSelectedItem(null);
 
+    if (selectedStatus === 'AVAILABLE') {
+      HapticFeedback.success();
+    } else {
+      HapticFeedback.lightTap();
+    }
+
     // Asynchronous background sync
     performSync();
   };
@@ -122,24 +135,65 @@ export default function DocumentsScreen() {
   const pendingCount = items.filter((i) => i.status !== 'AVAILABLE').length;
 
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <HeaderBar />
+    <HeritageBackground variant="heritage">
+      <SafeAreaView style={styles.safeArea}>
+        <HeaderBar />
 
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} />}
       >
+        <OfflineBanner
+          isConnected={isBackendConnected}
+          language={language}
+          onRetry={() => {
+            checkBackendHealth();
+            performSync();
+          }}
+          context="documents"
+        />
+
         {/* Title Header */}
         <View style={styles.titleSection}>
           <Text style={styles.screenTitle}>{t('docsTitle')}</Text>
           <Text style={styles.screenSubtitle}>{t('docsSubtitle')}</Text>
         </View>
 
+        {/* Warli-Inspired Document Preparation Dossier Banner */}
+        <HeritageIllustrationBanner
+          source={HaqAssets.illustrations.warliDocumentFolder}
+          eyebrow={
+            language === 'mr'
+              ? 'कागदपत्र संच • ऑफलाइन सुरक्षित'
+              : language === 'hi'
+              ? 'दस्तावेज संच • ऑफलाइन सुरक्षित'
+              : 'OFFLINE DOSSIER • PREPARATION ONLY'
+          }
+          title={
+            language === 'mr'
+              ? 'नोंदणीपूर्वी सर्व कागदपत्रे तयार ठेवा'
+              : language === 'hi'
+              ? 'पंजीकरण से पहले सभी दस्तावेज तैयार रखें'
+              : 'Prepare your MAHABOCW dossier'
+          }
+          subtitle={
+            language === 'mr'
+              ? 'आधार, फॉर्म-५, पासबुक व रहिवासी पुरावा एकाच ठिकाणी तपासा.'
+              : language === 'hi'
+              ? 'आधार, फॉर्म-५, पासबुक व निवास प्रमाण एक स्थान पर जांचें।'
+              : 'Track Aadhaar, Form-V, passbook and residence proof offline.'
+          }
+          imageHeight={88}
+          layout="horizontal"
+          tone="eucalyptus"
+          accessibilityLabel="Warli-inspired document preparation folder illustration"
+        />
+
         {/* Progress & Offline Sync Status Card */}
         <View style={styles.progressCard}>
           <View style={styles.progressCardHeader}>
-            <View>
+            <View style={{ flex: 1, paddingRight: Spacing.sm }}>
               <Text style={styles.progressCardLabel}>{t('preparationProgress')}</Text>
               <Text style={styles.progressCardNumber}>
                 {availableCount} / {items.length} {language === 'mr' ? 'कागदपत्रे तयार' : language === 'hi' ? 'दस्तावेज तैयार' : 'Documents Ready'}
@@ -150,9 +204,15 @@ export default function DocumentsScreen() {
             </View>
           </View>
 
-          {/* Progress Bar */}
-          <View style={styles.progressBarTrack}>
-            <View style={[styles.progressBarFill, { width: `${Math.max(8, progressPercent)}%` }]} />
+          {/* Smooth Animated Progress Bar */}
+          <View style={{ marginBottom: Spacing.md }}>
+            <AnimatedProgress
+              progress={progressPercent}
+              height={8}
+              fillColor={Colors.mutedSage}
+              trackColor={Colors.stone}
+              accessibilityLabel={t('preparationProgress')}
+            />
           </View>
 
           {/* Offline Sync Banner */}
@@ -178,27 +238,27 @@ export default function DocumentsScreen() {
           </View>
         </View>
 
-        {/* Form-V Highlight Banner */}
+        {/* Form-V Highlight Banner (Burnt Clay Expressive Surface) */}
         <TouchableOpacity
-          style={styles.formVCalloutCard}
+          style={[styles.formVCalloutCard, { backgroundColor: Colors.burntClay, borderColor: Colors.burntClayDeep }]}
           onPress={() => router.push('/form-v')}
           activeOpacity={0.88}
         >
-          <View style={styles.formVIconBox}>
-            <Ionicons name="document-attach" size={24} color="#FFFFFF" />
+          <View style={[styles.formVIconBox, { backgroundColor: Colors.burntClayDeep }]}>
+            <Ionicons name="document-attach" size={24} color={Colors.antiqueBrass} />
           </View>
           <View style={styles.formVTextCol}>
-            <View style={styles.formVTagRow}>
-              <Text style={styles.formVTagText}>{language === 'mr' ? 'विशेष सहाय्य' : language === 'hi' ? 'विशेष सहायता' : 'Essential Tool'}</Text>
+            <View style={[styles.formVTagRow, { backgroundColor: Colors.antiqueBrass }]}>
+              <Text style={[styles.formVTagText, { color: Colors.textOnBrass }]}>{language === 'mr' ? 'विशेष सहाय्य' : language === 'hi' ? 'विशेष सहायता' : 'Essential Tool'}</Text>
             </View>
-            <Text style={styles.formVCardTitle}>
+            <Text style={[styles.formVCardTitle, { color: Colors.textOnClay }]}>
               {language === 'mr' ? 'फॉर्म-५ जनरेटर (९० दिवस काम प्रमाणपत्र)' : language === 'hi' ? 'फॉर्म-५ जनरेटर (९० दिन कार्य प्रमाण पत्र)' : 'Form-V 90-Day Work Certificate Generator'}
             </Text>
-            <Text style={styles.formVCardSub}>
+            <Text style={[styles.formVCardSub, { color: 'rgba(250, 247, 242, 0.86)' }]}>
               {language === 'mr' ? 'कंत्राटदाराकडे देण्यासाठी अर्ज किंवा प्रमाणपत्र एका क्लिकवर तयार करा' : language === 'hi' ? 'ठेकेदार हेतु आवेदन या प्रमाण पत्र एक क्लिक में बनाएं' : 'Generate official PDF certificate or contractor request letter'}
             </Text>
           </View>
-          <Ionicons name="chevron-forward" size={20} color={Colors.accentSaffronDark} />
+          <Ionicons name="chevron-forward" size={20} color={Colors.textOnClay} />
         </TouchableOpacity>
 
         {/* Filter Tabs */}
@@ -263,6 +323,19 @@ export default function DocumentsScreen() {
             })}
           </View>
         )}
+
+        {/* Restrained Warli Craft Divider + Honest Privacy & Local Storage Notice */}
+        <HeritageBand variant="warli" height={16} rounded opacity={0.85} style={{ marginTop: Spacing.md, marginBottom: Spacing.sm }} />
+        <View style={styles.privacyNoticeCard}>
+          <Ionicons name="lock-closed-outline" size={16} color={Colors.mutedSage} style={{ marginTop: 2 }} />
+          <Text style={styles.privacyNoticeText}>
+            {language === 'mr'
+              ? 'गोपनीयता: तुमची कागदपत्रे यादी फोनवर सुरक्षित जतन केली जाते. येथे "उपलब्ध" चिन्हांकित करणे केवळ तयारीसाठी आहे — अधिकृत अर्ज mahabocw.in किंवा आपले सरकार केंद्रावर सादर करावा लागतो.'
+              : language === 'hi'
+              ? 'गोपनीयता: आपकी दस्तावेज सूची फोन में सुरक्षित रूप से सहेजी जाती है। यहाँ "उपलब्ध" चुनना केवल तैयारी के लिए है — आधिकारिक आवेदन mahabocw.in या आपले सरकार केंद्र पर जमा करना होगा।'
+              : 'Privacy: Your checklist is cached securely on your device and private session. Marking items ready is for preparation only — official submission happens on mahabocw.in or at an Aaple Sarkar/CSC centre.'}
+          </Text>
+        </View>
       </ScrollView>
 
       {/* Interactive Status & Notes Modal */}
@@ -383,14 +456,15 @@ export default function DocumentsScreen() {
       </Modal>
 
       <BottomNav />
-    </SafeAreaView>
+      </SafeAreaView>
+    </HeritageBackground>
   );
 }
 
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: Colors.backgroundWarm,
+    backgroundColor: 'transparent',
   },
   scrollContent: {
     paddingHorizontal: Spacing.screenPadding,
@@ -658,5 +732,24 @@ const styles = StyleSheet.create({
     ...Typography.buttonPrimary,
     color: '#FFFFFF',
     fontWeight: '700',
+  },
+  privacyNoticeCard: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: Spacing.sm,
+    backgroundColor: Colors.sageSurface,
+    borderWidth: 1,
+    borderColor: Colors.sageBorder,
+    borderRadius: Radius.md,
+    padding: Spacing.md,
+    marginTop: Spacing.sm,
+    marginBottom: Spacing.xl,
+  },
+  privacyNoticeText: {
+    ...Typography.caption,
+    fontSize: 12,
+    lineHeight: 18,
+    color: Colors.inkNavy,
+    flex: 1,
   },
 });

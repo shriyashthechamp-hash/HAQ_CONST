@@ -367,7 +367,7 @@ describe('HAQ Milestone 2: Offline-First Checklist & Form-V Generator', () => {
       // Verify Marathi Devanagari content
       expect(html).toContain('महाराष्ट्र इमारत व इतर बांधकाम कामगार कल्याणकारी मंडळ');
       expect(html).toContain('नमुना क्रमांक ५ (फॉर्म-५)');
-      expect(html).toContain('९० दिवस काम केल्याचे अधिकृत प्रमाणपत्र');
+      expect(html).toContain('९० दिवस कामाच्या प्रमाणपत्राचा मसुदा (नमुना ५ - स्वाक्षरी व प्रमाणिकरणासाठी)');
       expect(html).toContain('रमेश मारुती जाधव');
       expect(html).toContain('पाटील इन्फ्रास्ट्रक्चर प्रा. लि.');
       expect(html).toContain('110 दिवस');
@@ -376,8 +376,10 @@ describe('HAQ Milestone 2: Offline-First Checklist & Form-V Generator', () => {
       expect(html).toContain('अधिकृत स्वाक्षरीसाठी मसुदा / DRAFT FOR OFFICIAL ATTESTATION');
       expect(html).toContain('या पत्रावर अधिकृत कंत्राटदार, ग्रामसेवक किंवा सक्षम प्राधिकाऱ्याची सही व शिक्का असल्याशिवाय');
 
-      // Verify statutory rule reference
-      expect(html).toContain('महाराष्ट्र इमारत व इतर बांधकाम कामगार (रोजगार नियमन व सेवाशर्ती) नियम २००७, नियम २८२');
+      // Verify statutory rule reference (Rule 33(1) of Maharashtra BOCW Rules, 2007)
+      expect(html).toContain('महाराष्ट्र इमारत व इतर बांधकाम कामगार (रोजगार नियमन व सेवाशर्ती) नियम २००७, नियम ३३(१) आणि कायदा कलम १२(२)');
+      expect(html).not.toContain('२८२');
+      expect(html).not.toContain('Rule 282');
     });
 
     it('Generates formal Worker Request Letter when documentType is FORM_V_REQUEST_LETTER', () => {

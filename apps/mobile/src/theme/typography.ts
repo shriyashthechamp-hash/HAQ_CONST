@@ -6,6 +6,39 @@ import { Colors } from './colors';
  * Prioritizes comfortable reading of Devanagari (Marathi/Hindi) and English text.
  */
 export const Typography = {
+  // Swiss Editorial Tokens
+  editorialKicker: {
+    fontSize: 10.5,
+    lineHeight: 14,
+    fontWeight: '700' as TextStyle['fontWeight'],
+    letterSpacing: 1.2,
+    textTransform: 'uppercase' as TextStyle['textTransform'],
+    color: Colors.terracotta,
+  },
+  editorialDisplay: {
+    fontSize: 30,
+    lineHeight: 38,
+    fontWeight: '800' as TextStyle['fontWeight'],
+    letterSpacing: -0.6,
+    color: Colors.inkNavy,
+  },
+  tabularMetric: {
+    fontSize: 28,
+    lineHeight: 34,
+    fontWeight: '800' as TextStyle['fontWeight'],
+    letterSpacing: -0.5,
+    fontVariant: ['tabular-nums'] as TextStyle['fontVariant'],
+    color: Colors.inkNavy,
+  },
+  indexNumber: {
+    fontSize: 11,
+    lineHeight: 14,
+    fontWeight: '700' as TextStyle['fontWeight'],
+    letterSpacing: 0.8,
+    fontVariant: ['tabular-nums'] as TextStyle['fontVariant'],
+    color: Colors.mutedText,
+  },
+
   // Display & Screen Titles
   displayHero: {
     fontSize: 28,

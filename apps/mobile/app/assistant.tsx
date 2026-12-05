@@ -25,6 +25,11 @@ import { SourceCitationCard } from '../src/components/SourceCitationCard';
 import { VoiceController } from '../src/components/VoiceController';
 import { VoiceReviewModal } from '../src/components/VoiceReviewModal';
 import { AudioPlayerBar } from '../src/components/AudioPlayerBar';
+import { OfflineBanner } from '../src/components/common/OfflineBanner';
+import { HeritageBackground } from '../src/components/heritage/HeritageBackground';
+import { HeritageIllustrationBanner } from '../src/components/heritage/HeritageIllustrationBanner';
+import { HeritageBand } from '../src/components/heritage/HeritageBand';
+import { HaqAssets } from '../src/assets';
 import { ApiService } from '../src/services/api';
 import { VoiceRecordingService } from '../src/services/voiceRecordingService';
 import { VoicePlaybackService } from '../src/services/voicePlaybackService';
@@ -43,7 +48,7 @@ interface Message {
 
 export default function AssistantScreen() {
   const router = useRouter();
-  const { sessionId, t, language } = useApp();
+  const { sessionId, t, language, isBackendConnected, checkBackendHealth } = useApp();
 
   const [messages, setMessages] = useState<Message[]>([
     {
@@ -73,6 +78,7 @@ export default function AssistantScreen() {
   // Real Native Voice State Machine
   const [voiceState, setVoiceState] = useState<VoiceState>('idle');
   const [recordingDurationMs, setRecordingDurationMs] = useState<number>(0);
+  const [recordingMetering, setRecordingMetering] = useState<number>(0.2);
   const [voiceTranscript, setVoiceTranscript] = useState<string>('');
   const [reviewModalVisible, setReviewModalVisible] = useState<boolean>(false);
 
@@ -207,8 +213,11 @@ export default function AssistantScreen() {
       setVoiceState('recording');
       setRecordingDurationMs(0);
 
-      await VoiceRecordingService.startRecording(({ durationMillis }) => {
+      await VoiceRecordingService.startRecording(({ durationMillis, meteringLevel }) => {
         setRecordingDurationMs(durationMillis);
+        if (typeof meteringLevel === 'number') {
+          setRecordingMetering(meteringLevel);
+        }
       });
     } catch (err: any) {
       console.warn('[AssistantScreen] Recording start failed:', err);
@@ -329,8 +338,9 @@ export default function AssistantScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <HeaderBar />
+    <HeritageBackground variant="heritage">
+      <SafeAreaView style={styles.safeArea}>
+        <HeaderBar />
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         {/* Title Section */}
@@ -338,6 +348,38 @@ export default function AssistantScreen() {
           <Text style={styles.screenTitle}>{t('assistantTitle')}</Text>
           <Text style={styles.screenSubtitle}>{t('assistantSubtitle')}</Text>
         </View>
+
+        {/* Contemporary Maharashtrian Voice Companion Artwork Banner */}
+        <HeritageIllustrationBanner
+          source={HaqAssets.illustrations.voiceCompanionDialogue}
+          eyebrow={
+            language === 'mr'
+              ? 'बोलणारा हक्क साथी • मराठी / हिंदी'
+              : language === 'hi'
+              ? 'वॉइस हक साथी • मराठी / हिंदी'
+              : 'VOICE COMPANION • MARATHI / HINDI / EN'
+          }
+          title={
+            language === 'mr'
+              ? 'तुमच्या भाषेत थेट विचारा'
+              : language === 'hi'
+              ? 'अपनी भाषा में सीधे पूछें'
+              : 'Speak naturally in your language'
+          }
+          subtitle={
+            language === 'mr'
+              ? 'माइक दाबून बोला — फॉर्म-५, शिष्यवृत्ती व कागदपत्रांसाठी विश्वासार्ह मार्गदर्शन.'
+              : language === 'hi'
+              ? 'माइक दबाकर बोलें — फॉर्म-५, छात्रवृत्ति और दस्तावेजों का विश्वसनीय मार्गदर्शन।'
+              : 'Tap the mic below for verified guidance on Form-V, scholarships & documents.'
+          }
+          imageHeight={88}
+          layout="horizontal"
+          tone="eucalyptus"
+          motionVariant="idleFloat"
+          accessibilityLabel="HAQ Voice Companion dialogue illustration"
+        />
+        <HeritageBand variant="jaali" height={12} rounded opacity={0.45} style={{ marginBottom: Spacing.md }} />
 
         {/* Action Header: Form-V PDF Generator */}
         <TouchableOpacity
@@ -469,9 +511,16 @@ export default function AssistantScreen() {
 
         {/* Dedicated Voice Controller Section */}
         <View style={styles.voiceSectionCard}>
+          <OfflineBanner
+            isConnected={isBackendConnected}
+            language={language}
+            onRetry={checkBackendHealth}
+            context="assistant"
+          />
           <VoiceController
             state={voiceState}
             durationMs={recordingDurationMs}
+            meteringLevel={recordingMetering}
             onStartRecording={handleStartVoiceRecording}
             onStopRecording={handleStopVoiceRecording}
             onCancelRecording={handleCancelVoiceRecording}
@@ -620,14 +669,15 @@ export default function AssistantScreen() {
       </Modal>
 
       <BottomNav />
-    </SafeAreaView>
+      </SafeAreaView>
+    </HeritageBackground>
   );
 }
 
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: Colors.background,
+    backgroundColor: 'transparent',
   },
   scrollContent: {
     paddingHorizontal: Spacing.screenPadding,

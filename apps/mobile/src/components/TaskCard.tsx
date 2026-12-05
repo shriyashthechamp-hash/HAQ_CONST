@@ -1,9 +1,12 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors } from '../theme/colors';
 import { Typography } from '../theme/typography';
 import { Spacing, Radius } from '../theme/spacing';
+import { Motion } from '../theme/motion';
+import { HapticFeedback } from '../services/haptics';
+import { AnimatedPressable } from './animations/AnimatedPressable';
 
 export interface TaskCardProps {
   id: string;
@@ -55,14 +58,24 @@ export const TaskCard: React.FC<TaskCardProps> = ({
   const prio = getPriorityBadge();
 
   return (
-    <View style={[styles.card, isDone && styles.cardDone]}>
-      <TouchableOpacity
-        style={[styles.checkbox, isDone && styles.checkboxDone]}
-        onPress={onToggleStatus}
-        activeOpacity={0.8}
-      >
+    <AnimatedPressable
+      style={[styles.card, isDone && styles.cardDone]}
+      onPress={() => {
+        if (!isDone) {
+          HapticFeedback.success();
+        } else {
+          HapticFeedback.selection();
+        }
+        onToggleStatus?.();
+      }}
+      scaleTo={Motion.scale.pressCard}
+      accessibilityRole="checkbox"
+      accessibilityState={{ checked: isDone }}
+      accessibilityLabel={title}
+    >
+      <View style={[styles.checkbox, isDone && styles.checkboxDone]}>
         {isDone && <Ionicons name="checkmark" size={16} color={Colors.textInverse} />}
-      </TouchableOpacity>
+      </View>
 
       <View style={styles.contentCol}>
         <View style={styles.badgeRow}>
@@ -74,7 +87,7 @@ export const TaskCard: React.FC<TaskCardProps> = ({
         <Text style={[styles.title, isDone && styles.titleDone]}>{title}</Text>
         {description && <Text style={styles.description}>{description}</Text>}
       </View>
-    </View>
+    </AnimatedPressable>
   );
 };
 

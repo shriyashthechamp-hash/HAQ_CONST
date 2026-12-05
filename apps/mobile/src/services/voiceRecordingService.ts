@@ -10,6 +10,8 @@ export interface VoiceRecordingResult {
 export type RecordingStatusCallback = (status: {
   isRecording: boolean;
   durationMillis: number;
+  /** Real normalized microphone amplitude (0.0 to 1.0) from expo-av metering dBFS */
+  meteringLevel?: number;
 }) => void;
 
 /**
@@ -72,14 +74,24 @@ export class VoiceRecordingService {
 
     if (onStatusUpdate) {
       recording.setOnRecordingStatusUpdate((status) => {
+        // Convert real dBFS (-60..0) to normalized 0..1 level when hardware metering is available
+        let meteringLevel: number | undefined;
+        if (typeof status.metering === 'number' && Number.isFinite(status.metering)) {
+          const clampedDb = Math.max(-60, Math.min(0, status.metering));
+          meteringLevel = (clampedDb + 60) / 60;
+        }
         onStatusUpdate({
           isRecording: status.isRecording,
           durationMillis: status.durationMillis,
+          meteringLevel,
         });
       });
     }
 
-    await recording.prepareToRecordAsync(Audio.RecordingOptionsPresets.HIGH_QUALITY);
+    await recording.prepareToRecordAsync({
+      ...Audio.RecordingOptionsPresets.HIGH_QUALITY,
+      isMeteringEnabled: true,
+    });
     await recording.startAsync();
 
     this.activeRecording = recording;

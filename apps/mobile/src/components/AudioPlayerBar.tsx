@@ -12,6 +12,9 @@ import { Typography } from '../theme/typography';
 import { Spacing, Radius } from '../theme/spacing';
 import { VoicePlaybackService } from '../services/voicePlaybackService';
 import { Language } from '@haq/shared';
+import { VoiceWaveform } from './voice/VoiceWaveform';
+import { AnimatedProgress } from './animations/AnimatedProgress';
+import { HapticFeedback } from '../services/haptics';
 
 interface AudioPlayerBarProps {
   messageId: string;
@@ -21,9 +24,9 @@ interface AudioPlayerBarProps {
 }
 
 /**
- * Audio Player Bar for Assistant Messages.
+ * Audio Player Bar for Assistant Messages — Swiss Editorial × Warm Humanism.
  * Plays Sarvam bulbul:v3 synthesized speech or fallback OS TTS.
- * Shows live playback state, waveform bars, and stop/replay controls.
+ * Reflects real playback progress via AnimatedProgress and VoiceWaveform.
  */
 export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
   messageId,
@@ -34,23 +37,28 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [playbackSource, setPlaybackSource] = useState<'SARVAM' | 'OS' | null>(null);
+  const [progressPercent, setProgressPercent] = useState<number>(0);
 
   useEffect(() => {
-    // If another message started playing, reset our local playing state
     const currentId = VoicePlaybackService.getCurrentPlayingId();
     if (currentId !== messageId && isPlaying) {
       setIsPlaying(false);
+      setProgressPercent(0);
     }
   }, [messageId, isPlaying]);
 
   const handleTogglePlay = async () => {
+    HapticFeedback.lightTap();
+
     if (isPlaying) {
       await VoicePlaybackService.stop();
       setIsPlaying(false);
+      setProgressPercent(0);
       return;
     }
 
     setIsLoading(true);
+    setProgressPercent(0);
     try {
       const res = await VoicePlaybackService.playAudio({
         id: messageId,
@@ -62,12 +70,19 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
             setIsLoading(false);
             setIsPlaying(true);
           },
+          onProgress: (posMs, durMs) => {
+            if (durMs > 0) {
+              setProgressPercent(Math.min(100, (posMs / durMs) * 100));
+            }
+          },
           onFinish: () => {
             setIsPlaying(false);
+            setProgressPercent(100);
           },
           onError: () => {
             setIsLoading(false);
             setIsPlaying(false);
+            setProgressPercent(0);
           },
         },
       });
@@ -77,6 +92,7 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
       console.warn('[AudioPlayerBar] Playback error:', err);
       setIsLoading(false);
       setIsPlaying(false);
+      setProgressPercent(0);
     }
   };
 
@@ -92,40 +108,59 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
     ? 'आवाज सुनें (Sarvam AI)'
     : 'Listen to answer';
 
+  // Derive waveform level from real playback progress when playing
+  const waveformLevel = isPlaying
+    ? 0.35 + 0.55 * Math.abs(Math.sin((progressPercent / 100) * Math.PI * 6 + 0.4))
+    : 0;
+
   return (
     <View style={[styles.container, isPlaying && styles.containerActive]}>
-      <TouchableOpacity
-        style={[styles.playBtn, isPlaying && styles.playBtnActive]}
-        onPress={handleTogglePlay}
-        disabled={isLoading}
-        activeOpacity={0.8}
-        accessible={true}
-        accessibilityLabel={label}
-      >
-        {isLoading ? (
-          <ActivityIndicator size="small" color={Colors.textInverse} />
-        ) : (
-          <Ionicons
-            name={isPlaying ? 'pause' : 'volume-high'}
-            size={18}
-            color={isPlaying ? Colors.textInverse : Colors.primary}
-          />
-        )}
-      </TouchableOpacity>
+      <View style={styles.topRow}>
+        <TouchableOpacity
+          style={[styles.playBtn, isPlaying && styles.playBtnActive]}
+          onPress={handleTogglePlay}
+          disabled={isLoading}
+          activeOpacity={0.8}
+          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+          accessible={true}
+          accessibilityRole="button"
+          accessibilityLabel={label}
+        >
+          {isLoading ? (
+            <ActivityIndicator size="small" color={Colors.textInverse} />
+          ) : (
+            <Ionicons
+              name={isPlaying ? 'stop' : 'volume-high'}
+              size={18}
+              color={isPlaying ? Colors.textInverse : Colors.inkNavy}
+            />
+          )}
+        </TouchableOpacity>
 
-      <View style={styles.infoCol}>
-        <Text style={[styles.labelText, isPlaying && styles.labelTextActive]}>{label}</Text>
-        <Text style={styles.subtext}>
-          {playbackSource === 'OS' ? 'Native Voice' : 'Sarvam bulbul:v3'}
-        </Text>
+        <View style={styles.infoCol}>
+          <Text style={[styles.labelText, isPlaying && styles.labelTextActive]}>{label}</Text>
+          <Text style={styles.subtext}>
+            {playbackSource === 'OS' ? 'Native OS Voice' : 'Sarvam bulbul:v3'}
+          </Text>
+        </View>
+
+        <VoiceWaveform
+          active={isPlaying}
+          level={waveformLevel}
+          barCount={5}
+          color={Colors.harvestSaffron}
+          maxHeight={18}
+        />
       </View>
 
-      {isPlaying && (
-        <View style={styles.waveformContainer}>
-          <View style={[styles.waveBar, styles.waveBar1]} />
-          <View style={[styles.waveBar, styles.waveBar2]} />
-          <View style={[styles.waveBar, styles.waveBar3]} />
-          <View style={[styles.waveBar, styles.waveBar4]} />
+      {isPlaying && progressPercent > 0 && (
+        <View style={styles.progressWrap}>
+          <AnimatedProgress
+            progress={progressPercent}
+            height={4}
+            fillColor={Colors.harvestSaffron}
+            trackColor={Colors.stone}
+          />
         </View>
       )}
     </View>
@@ -134,41 +169,43 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
 
 const styles = StyleSheet.create({
   container: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.pureWhite,
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: Colors.stone,
     borderRadius: Radius.md,
     paddingHorizontal: Spacing.md,
     paddingVertical: Spacing.sm,
     marginTop: Spacing.sm,
   },
   containerActive: {
-    borderColor: Colors.accent,
+    borderColor: Colors.harvestSaffron,
     backgroundColor: Colors.saffronOrangeLight,
   },
+  topRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
   playBtn: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: Colors.warmIvory,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: Colors.warmPaper,
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: Colors.stone,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: Spacing.sm,
   },
   playBtnActive: {
-    backgroundColor: Colors.accent,
-    borderColor: Colors.accent,
+    backgroundColor: Colors.harvestSaffron,
+    borderColor: Colors.harvestSaffron,
   },
   infoCol: {
     flex: 1,
   },
   labelText: {
     ...Typography.badgeText,
-    color: Colors.textPrimary,
+    color: Colors.inkNavy,
   },
   labelTextActive: {
     color: Colors.textAccent,
@@ -178,20 +215,7 @@ const styles = StyleSheet.create({
     fontSize: 10,
     color: Colors.textSecondary,
   },
-  waveformContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 3,
-    paddingRight: Spacing.xs,
+  progressWrap: {
+    marginTop: Spacing.xs + 2,
   },
-  waveBar: {
-    width: 3,
-    borderRadius: 2,
-    backgroundColor: Colors.accent,
-  },
-  waveBar1: { height: 8 },
-  waveBar2: { height: 16 },
-  waveBar3: { height: 12 },
-  waveBar4: { height: 6 },
 });
-

@@ -13,6 +13,18 @@ import { Ionicons } from '@expo/vector-icons';
 import { Colors } from '../theme/colors';
 import { Typography } from '../theme/typography';
 import { Spacing, Radius, Shadows } from '../theme/spacing';
+import { HapticFeedback } from '../services/haptics';
+
+/**
+ * Extracts critical numbers (ages, days worked, years, rupee amounts)
+ * in ASCII or Devanagari numerals so workers can verify STT accuracy
+ * before submitting to eligibility or AI reasoning.
+ */
+export function extractCriticalValues(text: string): string[] {
+  const matches = text.match(/(?:₹\s*)?[0-9०-९]+(?:[.,][0-9०-९]+)*/g);
+  if (!matches) return [];
+  return Array.from(new Set(matches.map((m) => m.trim()))).slice(0, 4);
+}
 
 interface VoiceReviewModalProps {
   visible: boolean;
@@ -62,6 +74,8 @@ export const VoiceReviewModal: React.FC<VoiceReviewModalProps> = ({
       : language === 'hi'
       ? 'HAQ से पूछें'
       : 'Ask HAQ';
+
+  const criticalValues = extractCriticalValues(editedText);
 
   const reRecordLabel =
     language === 'mr'
@@ -119,12 +133,48 @@ export const VoiceReviewModal: React.FC<VoiceReviewModalProps> = ({
             />
           </View>
 
+          {/* Critical-Value Confirmation Callout (Numbers, Ages, Days, Amounts) */}
+          {criticalValues.length > 0 && (
+            <View
+              style={styles.criticalBox}
+              accessible={true}
+              accessibilityRole="alert"
+            >
+              <Ionicons
+                name="alert-circle-outline"
+                size={18}
+                color={Colors.terracotta}
+                style={{ marginTop: 1 }}
+              />
+              <View style={{ flex: 1 }}>
+                <Text style={styles.criticalTitle}>
+                  {language === 'mr'
+                    ? `महत्त्वाचे आकडे तपासा: ${criticalValues.join(', ')}`
+                    : language === 'hi'
+                    ? `महत्वपूर्ण संख्या जांचें: ${criticalValues.join(', ')}`
+                    : `Confirm critical numbers: ${criticalValues.join(', ')}`}
+                </Text>
+                <Text style={styles.criticalDesc}>
+                  {language === 'mr'
+                    ? 'वय, कामाचे दिवस किंवा रक्कम बरोबर असल्याची खात्री करा.'
+                    : language === 'hi'
+                    ? 'आयु, कार्य दिवस या राशि सही होने की पुष्टि करें।'
+                    : 'Verify that age, workdays, or amounts were heard accurately.'}
+                </Text>
+              </View>
+            </View>
+          )}
+
           {/* Actions */}
           <View style={styles.actionRow}>
             <TouchableOpacity
               style={styles.reRecordBtn}
-              onPress={onReRecord}
+              onPress={() => {
+                HapticFeedback.lightTap();
+                onReRecord();
+              }}
               activeOpacity={0.8}
+              accessibilityRole="button"
             >
               <Ionicons name="refresh" size={18} color={Colors.textPrimary} style={{ marginRight: 6 }} />
               <Text style={styles.reRecordText}>{reRecordLabel}</Text>
@@ -135,9 +185,13 @@ export const VoiceReviewModal: React.FC<VoiceReviewModalProps> = ({
                 styles.confirmBtn,
                 !editedText.trim() && styles.confirmBtnDisabled,
               ]}
-              onPress={() => onConfirm(editedText.trim())}
+              onPress={() => {
+                HapticFeedback.mediumTap();
+                onConfirm(editedText.trim());
+              }}
               disabled={!editedText.trim()}
               activeOpacity={0.8}
+              accessibilityRole="button"
             >
               <Text style={styles.confirmText}>{confirmLabel}</Text>
               <Ionicons name="paper-plane" size={16} color={Colors.textInverse} style={{ marginLeft: 6 }} />
@@ -209,6 +263,29 @@ const styles = StyleSheet.create({
   actionRow: {
     flexDirection: 'row',
     gap: Spacing.md,
+  },
+  criticalBox: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: Spacing.sm,
+    backgroundColor: Colors.terracottaSurface,
+    borderWidth: 1,
+    borderColor: Colors.terracottaBorder,
+    borderRadius: Radius.md,
+    padding: Spacing.sm + 2,
+    marginBottom: Spacing.md,
+  },
+  criticalTitle: {
+    ...Typography.badgeText,
+    fontSize: 12,
+    color: Colors.inkNavy,
+    fontWeight: '700',
+  },
+  criticalDesc: {
+    ...Typography.caption,
+    fontSize: 11.5,
+    color: Colors.textSecondary,
+    marginTop: 2,
   },
   reRecordBtn: {
     flex: 1,

@@ -191,15 +191,15 @@ $ ~/Library/Android/sdk/platform-tools/adb shell dumpsys window | grep -E 'mCurr
 ---
 
 ### SCENARIO F: Form-V Generator & Native PDF Sharing
-- **Objective:** Verify prefilled worker details, statutory Rule 282 reference, live preview, clipboard copy, and native Android sharing sheet.
+- **Objective:** Verify prefilled worker details, statutory Rule 33(1) reference (corrected from Rule 282 in Phase 2 audit), live preview, clipboard copy, and native Android sharing sheet.
 - **Observations:**
   1. Opened Form-V generator (`/form-v`).
-  2. Statutory banner: `अधिकृत वैधानिक स्रोत: MAHABOCW नमुना ५ (महाराष्ट्र इमारत व इतर बांधकाम कामगार नियम २००७, नियम २८२)`.
+  2. Statutory banner: `अधिकृत वैधानिक स्रोत: MAHABOCW नमुना ५ (महाराष्ट्र इमारत व इतर बांधकाम कामगार नियम २००७, नियम ३३(१) व कलम १२(२))`.
   3. Tab 1 showed editable worker form with defaults (Name: Ramesh Maruti Jadhav, Father: Maruti Vithal Jadhav, Age: 32, Phone: 9876543210, Address: Katraj-Kondhwa Rd, Pune, Trade: Masonry).
   4. Tab 2 rendered exact bilingual certificate preview:
      - *MAHARASHTRA BUILDING & OTHER CONSTRUCTION WORKERS WELFARE BOARD*
-     - *नमुना क्रमांक ५ (FORM - V) [ नियम २८२ पहा / See Rule 282 ]*
-     - *९० दिवस काम केल्याचे प्रमाणपत्र (CERTIFICATE OF 90 DAYS WORK)*
+     - *नमुना क्रमांक ५ (FORM - V) [ नियम ३३(१) व कलम १२(२) पहा / See Rule 33(1) & Sec 12(2) ]*
+     - *९० दिवस कामाच्या प्रमाणपत्राचा मसुदा (DRAFT 90-DAY WORK CERTIFICATE FOR ATTESTATION)*
      - Site: Ganga Village Residency, Baner, Pune; Days worked: 110 days; Contractor: Patil Infrastructure Pvt. Ltd. (MH-PUN-CONTR-44910).
   5. Tapped `मजकूर कॉपी करा (WhatsApp)`: text copied cleanly to clipboard for messaging contractors.
   6. Tapped `PDF डाउनलोड / शेअर करा`: `expo-print` generated PDF, and `expo-sharing` invoked native Android Share Sheet (`Sharing 1 file: 65b080c8-faf1-4572-9ba3-d16e45fc247f.pdf`) with options for Quick Share, Print, Drive, and Messaging apps.

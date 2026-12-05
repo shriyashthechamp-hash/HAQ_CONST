@@ -128,6 +128,16 @@ export class AgentToolExecutor {
       }
 
       case 'updateWorkerProfile': {
+        // Enforce validation on age bounds to prevent data corruption or adversarial injection
+        if (safeArgs.age !== undefined) {
+          const ageNum = Number(safeArgs.age);
+          if (isNaN(ageNum) || ageNum < 1 || ageNum > 120) {
+            delete safeArgs.age;
+          } else {
+            safeArgs.age = Math.floor(ageNum);
+          }
+        }
+
         const updated = await prisma.workerProfile.upsert({
           where: { sessionId: authenticatedSessionId },
           create: { sessionId: authenticatedSessionId, ...safeArgs },
@@ -137,7 +147,7 @@ export class AgentToolExecutor {
       }
 
       case 'searchSchemes': {
-        const queryLower = (safeArgs.query || '').toLowerCase();
+        const queryLower = (safeArgs.query || '').toLowerCase().trim();
         const sources = await KnowledgeService.getAllSources();
         const matched = sources.filter((s) => {
           const title = s.title.toLowerCase();
@@ -146,14 +156,24 @@ export class AgentToolExecutor {
             title.includes(queryLower) ||
             excerpt.includes(queryLower) ||
             ((queryLower.includes('educat') || queryLower.includes('शिक्षण')) &&
-              (title.includes('educat') || excerpt.includes('educat') || title.includes('form') || title.includes('registration')))
+              (title.includes('educat') || excerpt.includes('educat') || title.includes('form') || title.includes('registration'))) ||
+            ((queryLower.includes('awas') || queryLower.includes('घरकुल') || queryLower.includes('आवास')) &&
+              (title.includes('awas') || excerpt.includes('awas') || title.includes('housing')))
           );
         });
 
-        const results = matched.length > 0 ? matched : sources;
+        // Do not dump all sources on completely unmatched queries; prevents hallucinating false connections
+        if (matched.length === 0) {
+          return {
+            count: 0,
+            schemes: [],
+            message: 'No official verified MAHABOCW welfare scheme found matching this topic. Advise worker to contact Pune District Labour Office (Swargate) or call the toll-free helpline 1800-889-2816.',
+          };
+        }
+
         return {
-          count: results.length,
-          schemes: results.slice(0, 3).map((s) => ({
+          count: matched.length,
+          schemes: matched.slice(0, 3).map((s) => ({
             id: s.id,
             title: s.title,
             sourceType: s.sourceType,
@@ -175,15 +195,35 @@ export class AgentToolExecutor {
           },
           'MAHABOCW_REGISTRATION'
         );
+
+        const failedKeys = (assessment.failedChecks as any[]).map((c: any) => c.ruleKey);
+        const satisfiedKeys = (assessment.satisfiedChecks as any[]).map((c: any) => c.ruleKey);
+        const unresolvedKeys = (assessment.unresolvedChecks as any[]).map((c: any) => c.ruleKey);
+
+        let dynamicGuidance = '';
+        if (assessment.assessmentStatus === 'PRELIMINARY_SATISFIED') {
+          dynamicGuidance =
+            'Worker preliminarily satisfies age (18-60) and 90-day work criteria. Official approval is subject to physical Form-V attestation and Board verification.';
+        } else if (failedKeys.includes('RULE_AGE_RANGE')) {
+          dynamicGuidance =
+            'Worker is ineligible due to age: Section 12(1) of the BOCW Act mandates worker age must be between 18 and 60 years.';
+        } else if (failedKeys.includes('RULE_90_DAYS_WORK')) {
+          dynamicGuidance =
+            'Worker does not meet the minimum work threshold: Must complete at least 90 days of construction work in the preceding 12 months under Rule 33(1).';
+        } else if (failedKeys.includes('RULE_CONSTRUCTION_TRADE')) {
+          dynamicGuidance =
+            'Worker occupation is not an eligible building or other construction trade under Section 2(d) of the BOCW Act.';
+        } else {
+          dynamicGuidance =
+            'Eligibility could not be fully satisfied. Additional documentary proof and verification required.';
+        }
+
         return {
           status: assessment.assessmentStatus,
-          satisfied: (assessment.satisfiedChecks as any[]).map((c: any) => c.ruleKey),
-          unresolved: (assessment.unresolvedChecks as any[]).map((c: any) => c.ruleKey),
-          failed: (assessment.failedChecks as any[]).map((c: any) => c.ruleKey),
-          guidance:
-            assessment.assessmentStatus === 'PRELIMINARY_SATISFIED'
-              ? 'Worker meets 18-60 age criteria and 90-day minimum work requirement.'
-              : 'Worker requires at least 90 days of certified construction work.',
+          satisfied: satisfiedKeys,
+          unresolved: unresolvedKeys,
+          failed: failedKeys,
+          guidance: dynamicGuidance,
         };
       }
 
